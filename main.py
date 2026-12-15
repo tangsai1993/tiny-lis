@@ -1,13 +1,18 @@
-from os import listdir as L
-from bisect import bisect_left as B
-for f in L('/input'):
- if f.endswith('.in'):
-  d=list(map(int,open('/input/'+f).read().split()));o=[];i=1
-  for _ in[0]*d[0]:
-   n=d[i];i+=1;t=[]
-   for x in d[i:i+n]:
-    j=B(t,x)
-    if j<len(t):t[j]=x
-    else:t+=x,
-   i+=n;o+=len(t),
-  open('/output/'+f[:-2]+'out','w').write('\n'.join(map(str,o))+'\n')
+import os
+from bisect import bisect_left
+for name in os.listdir('/input'):
+ if name.endswith('.in'):
+  nums=list(map(int,open('/input/'+name).read().split()))
+  pos=1
+  answers=[]
+  # patience piles: piles[k] is the smallest possible tail of length k+1
+  for _ in range(nums[0]):
+   size=nums[pos];pos+=1
+   piles=[]
+   for value in nums[pos:pos+size]:
+    slot=bisect_left(piles,value)
+    if slot<len(piles):piles[slot]=value
+    else:piles.append(value)
+   pos+=size
+   answers.append(len(piles))
+  open('/output/'+name[:-2]+'out','w').write('\n'.join(map(str,answers))+'\n')
